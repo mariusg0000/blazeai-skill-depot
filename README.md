@@ -1,6 +1,6 @@
 # BlazeAI Skill Depot
 
-Curated, sanitized, portable skills for BlazeAI agents. Not loaded at runtime; install copies a skill folder locally.
+Curated, sanitized, portable skills for [BlazeAI](https://github.com/mariusg0000/blazeai) agents. Not loaded at runtime; install copies a skill folder locally.
 
 All skills in this depot are in English.
 
