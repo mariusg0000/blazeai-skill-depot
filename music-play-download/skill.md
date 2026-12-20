@@ -1,6 +1,5 @@
 # music-play-download
 
-Triggers: "play X", playlist, radio, volume; "download music", YouTube URL or search query.
 `<music-library>`: define locally at first use — resolve from the configured path in the local installed copy of this skill or ask the user; never assume a path. Playlists dir: `<music-library>/playlists/`.
 
 ## Playback — workflow when user says "play X"

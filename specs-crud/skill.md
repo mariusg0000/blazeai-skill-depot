@@ -1,7 +1,5 @@
 # Specifications
 
-Trigger: writing/updating project specifications under `specs/` (module folders, `specs.md` index) or project-root `CLAUDE.md` context. Load also when user discusses new feature, requirement, architectural/structural change — so recordable — and after such change implemented + verified.
-
 - Principle: one living specification per subject. Requirement recorded as planned before implementation, then rewritten to match reality once delivered. Not every task/code change.
 - Facts only: established in conversation, implementation, reported verification. Read source only to confirm specific fact being documented; not to review project or enrich documentation beyond task.
 

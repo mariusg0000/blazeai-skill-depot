@@ -1,7 +1,5 @@
 # send-read-email
 
-Triggers: send — "send me an email", "send the report by email", "notify me by email". Read/search/verify — "read the email", "search my email", "check if the email arrived", "verify delivery".
-
 ## Setup
 
 Runs only if this local installed copy has no `## Configured provider` section. If that section exists, skip Setup entirely and use Common workflow + the kept appendix.

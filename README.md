@@ -19,7 +19,7 @@ See [catalog.md](catalog.md) — one line per skill: name, description, keywords
 
 ## Related skills
 
-A skill that references another skill lists each one under `## Related skills — load before use`, right after its Trigger section — one bullet per skill, exact name only. Binaries, MCP servers, packages and own `scripts/` are implicit prerequisites, never listed; a skill with no other-skill references has no such section.
+A skill that references another skill lists each one under `## Related skills — load before use`, right after the title — one bullet per skill, exact name only. Binaries, MCP servers, packages and own `scripts/` are implicit prerequisites, never listed; a skill with no other-skill references has no such section.
 
 After installing a skill, check its `## Related skills — load before use` list: a missing skill is installed from this depot at the same scope (confirm with the user first) before use. If installation is declined or unavailable, state which part of the skill is degraded.
 

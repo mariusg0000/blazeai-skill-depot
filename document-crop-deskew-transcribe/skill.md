@@ -1,7 +1,5 @@
 # Document crop, deskew, transcription
 
-Trigger (user's words): extract each document from a multi-document scan, crop it tight, deskew it, read the finished image whole in one pass, and save it as a single PDF per document plus a sibling Markdown transcription. All documents are PDF, even when the source is JPEG.
-
 ## Output rules
 
 - Never modify the original scans. Write processed copies into a new `docs/` folder in the source folder (or the folder the user names).

@@ -8,7 +8,7 @@ Use one project-memory system for three item types:
 
 Store items in `{WORK_DIR}/todos/`. Keep each file focused on one coherent item.
 
-## Creation triggers
+## Creation
 
 Create exactly one file per requested item unless the user explicitly asks for multiple.
 
@@ -74,7 +74,7 @@ Every file must contain exactly these three sections:
 <For TODO: concrete remaining work. For PLAN: intended outcome and scope. For IDEA: proposed capability or direction and what adoption would mean.>
 
 ## WHY IT MUST BE DONE
-<Problem, reason, opportunity, or trigger supported by the conversation and repository context.>
+<Problem, reason, or opportunity supported by the conversation and repository context.>
 
 ## HOW IT MUST BE DONE
 <Implementation approach, constraints, affected areas, decisions, open questions, and validation expectations. For an unadopted IDEA, record evaluation notes instead of inventing implementation details.>
