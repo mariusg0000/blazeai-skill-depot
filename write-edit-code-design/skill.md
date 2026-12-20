@@ -2,6 +2,10 @@
 
 Trigger: writing/editing code, design before code, review of worker code.
 
+## Dependency
+- coding-style-worker-only — sent to code workers; review checks against it
+- specs-crud — sent to workers on specs/docs steps
+
 ## Core
 
 - KISS: only requested scope, simplest way that works. No speculative/unrelated work.
