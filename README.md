@@ -17,11 +17,11 @@ Ask user target scope at each install; no default. Copy `<name>/` (`skill.md` + 
 
 See [catalog.md](catalog.md) — one line per skill: name, description, keywords. Search that file by terms before installing or creating a skill.
 
-## Dependency
+## Related skills
 
-A skill that needs another skill, an external helper (CLI tool), or an MCP server not bundled in its own `scripts/` lists each one under `## Dependency`, right after its Trigger section — one bullet per dependency: exact name first, then its role in the skill. Skills whose only needs are bundled in their own `scripts/` have no such section.
+A skill that references another skill lists each one under `## Related skills — load before use`, right after its Trigger section — one bullet per skill, exact name only. Binaries, MCP servers, packages and own `scripts/` are implicit prerequisites, never listed; a skill with no other-skill references has no such section.
 
-After installing a skill, check its `## Dependency` list: a missing skill is installed from this depot at the same scope (confirm with the user first); a missing helper or MCP server is offered for setup/install before use. If setup is declined or unavailable, state which part of the skill is degraded.
+After installing a skill, check its `## Related skills — load before use` list: a missing skill is installed from this depot at the same scope (confirm with the user first) before use. If installation is declined or unavailable, state which part of the skill is degraded.
 
 ## Catalog maintenance
 

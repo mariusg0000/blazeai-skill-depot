@@ -2,9 +2,9 @@
 
 Trigger: writing/editing code, design before code, review of worker code.
 
-## Dependency
-- coding-style-worker-only — sent to code workers; review checks against it
-- specs-crud — sent to workers on specs/docs steps
+## Related skills — load before use
+- `coding-style-worker-only`
+- `specs-crud`
 
 ## Core
 
