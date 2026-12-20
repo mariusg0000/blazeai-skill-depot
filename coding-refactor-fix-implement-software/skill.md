@@ -1,6 +1,5 @@
-# Write Edit Code Design
+# Coding Refactor Fix Implement Software
 
-Trigger: writing/editing code, design before code, review of worker code.
 
 ## Related skills — load before use
 - `coding-style-worker-only`
