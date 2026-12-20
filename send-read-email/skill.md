@@ -1,6 +1,6 @@
 # send-read-email
 
-Triggers: send — RO "trimite-mi un email", "trimite raportul pe mail", "anunță-mă pe email"; EN "send me an email", "send the report by email", "notify me by email". Read/search/verify — RO "citește emailul", "caută emailul", "verifică dacă a sosit emailul"; EN "read the email", "search my email", "check if the email arrived", "verify delivery".
+Triggers: send — "send me an email", "send the report by email", "notify me by email". Read/search/verify — "read the email", "search my email", "check if the email arrived", "verify delivery".
 
 ## Setup
 
@@ -21,7 +21,7 @@ Runs only if this local installed copy has no `## Configured provider` section. 
 - Subject and body plain text, UTF-8; body may be multi-line in single quoted argument.
 - Third argument optional: omitted or `""` → default recipient from env `MAIL_TO_DEFAULT` (Appendix own default); pass `""` as third argument to keep default recipient while adding attachments.
 - Every further argument = absolute file path attachment (base64, `multipart/mixed`); MIME type detected with `file --mime-type`. Missing or unreadable attachment aborts with exit 1 before any send. Quote paths with spaces/special characters.
-- Exit 0 plus line `send-mail: trimis catre ...` (provider script success wording) = provider accepted message (SMTP acceptance only, not inbox arrival). Any other output = error, quoted back to user verbatim; report error text, do not invent success.
+- Exit 0 plus line `send-mail: sent to ...` (provider script success wording) = provider accepted message (SMTP acceptance only, not inbox arrival). Any other output = error, quoted back to user verbatim; report error text, do not invent success.
 - Env file sourced by script only; secrets rules in Setup apply always. Successful send proves acceptance only; confirm arrival via Read/search/verify below if user asks / delivery matters.
 
 ### Read / search / verify (IMAP, when provider supports it)
@@ -34,7 +34,7 @@ Runs only if this local installed copy has no `## Configured provider` section. 
 
 ## Appendix A: Gmail
 
-Env skeleton `$HOME/.config/blazeai/mail/gmail.env` (mode 600, user-filled): `MAIL_FROM`, `MAIL_USER`, `MAIL_APP_PASSWORD`, `MAIL_TO_DEFAULT`. Gmail requires app password (16 characters), not account password; 2-Step Verification must be on. If script fails `MAIL_APP_PASSWORD nesetat` (unset), tell owner to fill file themselves; never print/ask contents.
+Env skeleton `$HOME/.config/blazeai/mail/gmail.env` (mode 600, user-filled): `MAIL_FROM`, `MAIL_USER`, `MAIL_APP_PASSWORD`, `MAIL_TO_DEFAULT`. Gmail requires app password (16 characters), not account password; 2-Step Verification must be on. If script fails `MAIL_APP_PASSWORD unset`, tell owner to fill file themselves; never print/ask contents.
 
 - Send: SMTP port 465 implicit TLS (`smtps://smtp.gmail.com:465`); fallback port 587 STARTTLS if 465 fails with connection error. Default recipient = owner's own Gmail address, which is also sender (`MAIL_TO_DEFAULT` = `MAIL_FROM` unless user configured otherwise).
 - Verify/read: IMAP `imap.gmail.com:993` implicit TLS: `curl -sS -K <cfg> --url "imaps://imap.gmail.com:993/INBOX" -X 'UID SEARCH SUBJECT "<subject>"'`; `<cfg>` = mode-600 temp file containing only `user = "<mail_user>:<app_password>"`, deleted right after.

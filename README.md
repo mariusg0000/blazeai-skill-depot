@@ -2,6 +2,8 @@
 
 Curated, sanitized, portable skills for BlazeAI agents. Not loaded at runtime; install copies a skill folder locally.
 
+All skills in this depot are in English.
+
 ## Install
 
 Ask user target scope at each install; no default. Copy `<name>/` (`skill.md` + optional `scripts/`) to:
@@ -13,14 +15,20 @@ Ask user target scope at each install; no default. Copy `<name>/` (`skill.md` + 
 
 ## Skills
 
-- `specs-crud` — project specifications under `specs/`
-- `write-edit-code-design` — code writing/editing, design, review
-- `todo-memory` — project TODO/PLAN/IDEA files in `{WORK_DIR}/todos/`
-- `document-crop-deskew-transcribe` — extract documents from scans, crop/deskew, one PDF plus markdown transcription each
-- `docx` — read/edit/validate `.docx` safely, scripts included
-- `python-epub` — create/read EPUB with Python
-- `music-play-download` — play/download from configured music library/playlists
-- `send-read-email` — generic send/read email: Gmail, generic SMTP/IMAP, or local relay; first-use setup personalizes local copy, secrets stay in separate user-filled env file
+See [catalog.md](catalog.md) — one line per skill: name, description, keywords. Search that file by terms before installing or creating a skill.
+
+## Catalog maintenance
+
+Format, one line per skill: `name | description | keywords`.
+
+- `name` = folder name; skill at `<name>/skill.md` (+ optional `<name>/scripts/`).
+- No `|` inside description/keywords — entry lines are parsed by `|`; header lines in `catalog.md` also contain no `|`.
+- Keywords: comma-separated, no spaces; typically 6-12 search terms.
+- Keywords are the search index, not description filler: user wording, exact tool/format/extension terms, common abbreviations. No generic terms matching many skills, duplicates, or useless plurals.
+- Add skill: folder + catalog line together.
+- Modify skill: if scope, description, or search terms change, update the line in the same change; body-only fix need not touch the line.
+- Remove skill: delete folder + line together.
+- Verify before commit/push: catalog names == folders with `skill.md`, one line per skill, no duplicates.
 
 ## Inclusion criteria
 

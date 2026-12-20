@@ -17,7 +17,7 @@ Trigger: writing/editing code, design before code, review of worker code.
 
 - Context stays small, for coordination. Main: decisions, requirements, architecture, scope, review, Git. Worker: code, tests, builds, noisy shell work (installs, logs, bulk discovery, big sources).
 - Do directly: reading decisive sources, short commands with small output, few-line edits in one file with correctness evident from diff. Main writes code itself also when exact text matters (prompts, messages, literals).
-- Blaze worker: contract only; no conversation, other skills, or sudo. One step per worker; followup = resume same session_id.
+- Blaze worker: contract only; no conversation or sudo. Pass `skills` per domain: code → `coding-style-worker-only`; specs/docs → `specs-crud`; both only if one step truly spans both; other/no-code → none. One step per worker; followup = resume same session_id.
 - Text that must appear literally in code (messages, prompts): verbatim in fenced block in contract; worker copies unchanged.
 
 ### Contract
@@ -39,6 +39,7 @@ Exact code only when its literal form matters. Worker chooses local details with
 - `git status --short` and `git diff`: full for source and tests, `--stat` for generated files and lockfiles; read new files.
 - Check against request, acceptance criteria, specs — not only contract: omissions, unintended changes, test coverage, literals.
 - Quality, not only conformance: correctness (edge cases, error paths, invalid input); design fit (reuses existing mechanisms, no duplication, no needless abstraction, matches surrounding conventions and naming); readability; tests asserting required behavior, failing on regression.
+- Worker code checked against the same coding-style rules sent to worker (`coding-style-worker-only`): smallest diff, behavior/errors preserved, existing mechanisms/naming/formatting reused, no invented abstraction/fallback/dependency, no unsolicited refactor, contract tests run and reported honestly. Any violation = finding back to same worker.
 - Read changed functions in full and their callers when diff hunks lack context. Review every reported failure, including "unrelated" ones.
 - Findings and answers to worker questions: same session; never weaken acceptance criteria or expected results. Every defect or quality issue back to worker; accept only when nothing left to fix. Limitation within task scope: fix, never record as limitation; outside scope: report to user.
 - Max 3 rounds; then stop, report blocker. Report to user: what was checked, findings sent, why accepted; never bare "acceptable".

@@ -1,6 +1,6 @@
 # Document crop, deskew, transcription
 
-Trigger (user's words): "extragere documente cu crop, deskiew, citire dintr-o singura trecere, salvare markdown" — extract each document from a multi-document scan, crop it tight, deskew it, read the finished image whole in one pass, and save it as a single PDF per document plus a sibling Markdown transcription. All documents are PDF, even when the source is JPEG.
+Trigger (user's words): extract each document from a multi-document scan, crop it tight, deskew it, read the finished image whole in one pass, and save it as a single PDF per document plus a sibling Markdown transcription. All documents are PDF, even when the source is JPEG.
 
 ## Output rules
 

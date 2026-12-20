@@ -1,9 +1,9 @@
 # music-play-download
 
-Triggers (RO): "play X" / redare muzică, playlist, radio, volum; "download muzică", URL YouTube sau query de căutare.
-`<music-library>`: define la nivel local, la prima utilizare — rezolvă din calea configurată în copia locală a acestui skill sau întreabă utilizatorul; niciodată nu presupune o cale. Playlists dir: `<music-library>/playlists/`.
+Triggers: "play X", playlist, radio, volume; "download music", YouTube URL or search query.
+`<music-library>`: define locally at first use — resolve from the configured path in the local installed copy of this skill or ask the user; never assume a path. Playlists dir: `<music-library>/playlists/`.
 
-## Playback — workflow când utilizatorul spune "play X"
+## Playback — workflow when user says "play X"
 
 ⚠️ **GOLDEN RULE: All playlist playback MUST include `--loop-playlist=inf`.** Never play playlist without loop. No loop only if user explicitly says so.
 
@@ -19,18 +19,18 @@ pkill mpv 2>/dev/null; rm -f /tmp/mpv-socket; sleep 0.3
 
 ## Start + Verify — ALWAYS two separate shell calls
 
-Never combine. One call = 60s timeout. Step 1 — Kill + start (background): `pkill mpv 2>/dev/null; sleep 0.3` apoi `setsid mpv --no-terminal --really-quiet --input-ipc-server=/tmp/mpv-socket [OPTIONS] [TARGET] &>/dev/null & disown`. Step 2 — Verify (separate shell call): `sleep 0.5; pgrep mpv >/dev/null && echo "PLAYING (PID $(pgrep mpv | head -1))" || echo "STOPPED"`.
+Never combine. One call = 60s timeout. Step 1 — Kill + start (background): `pkill mpv 2>/dev/null; sleep 0.3` then `setsid mpv --no-terminal --really-quiet --input-ipc-server=/tmp/mpv-socket [OPTIONS] [TARGET] &>/dev/null & disown`. Step 2 — Verify (separate shell call): `sleep 0.5; pgrep mpv >/dev/null && echo "PLAYING (PID $(pgrep mpv | head -1))" || echo "STOPPED"`.
 
 ## Playback commands
 
 Each shows only `[OPTIONS] [TARGET]` for Start template. Always prepend Preflight.
 
-- Play existing playlist: `[OPTIONS] = --loop-playlist=inf [--shuffle]`; `[TARGET] = --playlist="<music-library>/playlists/<name>.m3u"`; ⚠️ `--loop-playlist=inf` MANDATORY every playlist; `--shuffle` only when requested; "de la început": `--playlist-start=0`.
-- Play single track: `[OPTIONS] =` (none); `[TARGET] = "/path/to/file.mp3"`; "de la început": `--start=0`.
+- Play existing playlist: `[OPTIONS] = --loop-playlist=inf [--shuffle]`; `[TARGET] = --playlist="<music-library>/playlists/<name>.m3u"`; ⚠️ `--loop-playlist=inf` MANDATORY every playlist; `--shuffle` only when requested; from the start: `--playlist-start=0`.
+- Play single track: `[OPTIONS] =` (none); `[TARGET] = "/path/to/file.mp3"`; from the start: `--start=0`.
 - Play entire library: `pkill mpv 2>/dev/null; sleep 0.3`; `fd -t f -e mp3 -e flac -e wav -e ogg . <music-library>/ > /tmp/mpv_playlist.txt`; `setsid mpv --no-terminal --really-quiet --input-ipc-server=/tmp/mpv-socket --loop-playlist=inf --playlist=/tmp/mpv_playlist.txt &>/dev/null & disown`; ⚠️ Loop MANDATORY; Shuffle: pipe `fd` through `shuf` before writing file.
 - Play search results: `pkill mpv 2>/dev/null; sleep 0.3`; `fd -t f -e mp3 -e flac -e wav -e ogg "Term1|Term2" <music-library>/ > /tmp/mpv_playlist.txt`; `setsid mpv --no-terminal --really-quiet --input-ipc-server=/tmp/mpv-socket --loop-playlist=inf --playlist=/tmp/mpv_playlist.txt &>/dev/null & disown`; ⚠️ Loop MANDATORY.
 - Play N random tracks: `pkill mpv 2>/dev/null; sleep 0.3`; `fd -t f -e mp3 -e flac -e wav -e ogg . <music-library>/ | shuf | head -20 > /tmp/mpv_playlist.txt`; `setsid mpv --no-terminal --really-quiet --input-ipc-server=/tmp/mpv-socket --loop-playlist=inf --playlist=/tmp/mpv_playlist.txt &>/dev/null & disown`; ⚠️ Loop MANDATORY.
-- Play internet radio: `[OPTIONS] =` (none); `[TARGET] = "<stream-url>"` (exemple RO în Reference).
+- Play internet radio: `[OPTIONS] =` (none); `[TARGET] = "<stream-url>"` (examples in Reference).
 - Stop playback: `pkill mpv`; Verify: `pgrep mpv >/dev/null && echo "PLAYING (PID ...)" || echo "STOPPED"`.
 
 ## Playlist management
