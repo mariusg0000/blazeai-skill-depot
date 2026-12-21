@@ -2,7 +2,6 @@
 
 
 ## Related skills — load before use
-- `coding-style-worker-only`
 - `specs-crud`
 
 ## Core
@@ -18,9 +17,10 @@
 
 ## Delegation
 
-- Context small, for coordination. Main: decisions/requirements/architecture/scope/review/Git. Worker: code/tests/builds/noisy shell (installs/logs/bulk discovery/big sources).
-- Do directly: decisive sources; short commands, small output; few-line edits, one file, correctness evident from diff. Main also write code itself when exact text matters (prompts/messages/literals).
-- Blaze worker: contract only; no conversation/sudo. Pass `skills` per domain: code → `coding-style-worker-only`; specs/docs → `specs-crud`; both only if one step truly spans both; other/no-code → none. One step per worker; followup = resume same session_id.
+- Context small, for coordination. Main: decisions/requirements/architecture/scope/review/Git. `Coder` worker: delegated code/tests/builds (coding-style rules in its body). `Generalist` worker: specs/docs and noisy non-code shell (installs/logs/bulk discovery/big sources).
+- Do directly: decisive sources; short commands, small output; few-line edits, one file, correctness evident from diff. Main also write code itself when exact text matters (prompts/messages/literals); direct main code edits follow the same coding-style rules as `Coder` body.
+- Overhead test first: if worker contract+review would cost more than the change itself (trivial edit, one-line text/prompt change), main does it directly instead of delegating.
+- Blaze worker: contract only; no conversation/sudo. Delegated code/tests → launch named `Coder`; specs/docs only → `Generalist` + pass `specs-crud`; one step spanning both → `Coder` + pass `specs-crud`; other/no-code → `Generalist`, no skills. Never pass this skill to a worker (main only; `Coder` `required_skills` gates worker-tool launches on main having it loaded, `exec` ignores it) and never pass/load any coding-style skill (`Coder` body carries those rules). One step per worker; followup = resume same session_id with same `name`. Main commits; worker commits only if contract explicitly authorizes.
 - Text must appear literally in code (messages/prompts): verbatim in fenced block in contract; worker copies unchanged.
 
 ### Contract
@@ -34,7 +34,7 @@ Every worker task = contract from request/existing contracts/design when present
 - `Verify`: exact commands.
 - `Stop if`: concrete blockers; decisions reserved for main.
 
-Exact code only when literal form matters. Worker: choose local details within contract/conventions; no unsolicited refactors/abstractions/fallbacks/dependencies.
+Exact code only when literal form matters. `Coder`: choose local details within contract/conventions; its body already enforces smallest diff, reuse, formatter, no unsolicited refactors/abstractions/fallbacks/dependencies — do not restate style rules in the contract; add only task-specific constraints.
 
 ## Review
 
@@ -42,9 +42,9 @@ Exact code only when literal form matters. Worker: choose local details within c
 - `git status --short` + `git diff`: full for source/tests; `--stat` for generated files/lockfiles; read new files.
 - Check vs request/acceptance criteria/specs — not only contract: omissions/unintended changes/test coverage/literals.
 - Quality, not only conformance: correctness (edge cases/error paths/invalid input); design fit (reuse existing mechanisms; no duplication/needless abstraction; match surrounding conventions/naming); readability; tests assert required behavior, fail on regression.
-- Check worker code vs same coding-style rules sent to worker (`coding-style-worker-only`): smallest diff; behavior/errors preserved; existing mechanisms/naming/formatting reused; no invented abstraction/fallback/dependency; no unsolicited refactor; contract tests run/reported honestly. Any violation = finding → same worker.
+- Check worker code vs coding-style rules in `Coder` body (same rules main reviews against): smallest diff; behavior/errors preserved; existing mechanisms/naming/formatting reused; no invented abstraction/fallback/dependency; no unsolicited refactor; contract tests run/reported honestly. Any violation = finding → same `Coder` session.
 - Read changed functions fully + callers when diff hunks lack context. Review every reported failure, incl. "unrelated".
-- Findings + answers to worker questions: same session; never weaken acceptance criteria/expected results. Every defect/quality issue → worker; accept only when nothing left to fix. Limitation in task scope: fix, never record as limitation; outside scope: report to user.
+- Findings + answers to worker questions: same session, resumed with same `name` (`Coder` for code); never weaken acceptance criteria/expected results. Every defect/quality issue → same worker; accept only when nothing left to fix. Limitation in task scope: fix, never record as limitation; outside scope: report to user.
 - Max 3 rounds; then stop, report blocker. Report to user: checked/findings sent/why accepted; never bare "acceptable".
 
 ## Workflow
@@ -57,8 +57,8 @@ Multi-step work or work resuming across sessions. Specs only for feature/archite
 4. Commit `task.md` + specs (clean base for first review); compact (Blaze `compact` tool).
 5. Per task, first unchecked, in order:
    1. Read task + specs; write contract (Delegation).
-   2. Launch fresh worker session with contract.
-   3. Review diff vs last commit; findings → same session; accepted: check task; commit code + `task.md`.
+   2. Launch fresh worker session with contract: `Coder` for code tasks, `Generalist` for specs-only/non-code tasks.
+   3. Review diff vs last commit; findings → same session (same `name`); accepted: check task; commit code + `task.md` (main commits).
    4. `specs-crud`: rewrite delivered sections vs code (`[X]` fully delivered, `[~]` partial); commit specs; compact.
 6. All tasks checked: plan done. On Continue after compaction: read `task.md`; continue first unchecked task.
 

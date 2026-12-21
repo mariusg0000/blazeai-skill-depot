@@ -1,6 +1,10 @@
+---
+required_skills: coding-refactor-fix-implement-software
+---
+
 # Coding Style Worker Only
 
-Load: worker only, via `skills` param, when writing code. Main: design/review owner. Worker: execute contract; never redesign.
+Worker only, when writing code. Body text only — never loaded/passed as a skill. Main: design/review owner. Worker: execute contract; never redesign.
 
 ## Execution
 
