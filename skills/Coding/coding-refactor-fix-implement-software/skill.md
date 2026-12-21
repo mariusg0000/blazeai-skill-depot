@@ -4,6 +4,9 @@
 ## Related skills — load before use
 - `specs-crud`
 
+## Related workers — check if exists
+- `Coder`
+
 ## Core
 
 - KISS: requested scope only; simplest working way. No speculative/unrelated work.
