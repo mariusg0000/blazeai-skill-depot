@@ -1,73 +1,97 @@
 # Coding Refactor Fix Implement Software
 
-
-## Related skills — load before use
+## Related skills — load when a step names it
 - `specs-crud`
 
 ## Related workers — check if exists
 - `Coder`
 
-## Core
+## Route
 
-- KISS: requested scope only; simplest working way. No speculative/unrelated work.
-- Clear change request: authorize all in-scope actions; no separate plan approval or "go". Questions/discussion/reviews/proposals: authorize no changes — answer/propose, then wait.
-- Ask only when ambiguity materially changes outcome/scope; resolve ordinary technical choices yourself; never reconfirm settled decisions.
-- Investigate only for concrete question; start directly relevant sources; no exploring to accumulate context.
-- Design: reuse existing mechanisms; fewest new concepts/files/state. Helpers/abstractions/config/fallbacks/retries/caches/guards: only for explicit requirement or concrete evidence; keep required security/data-integrity protections.
-- Existing behavior incl. errors: unchanged unless required. Performance: only on measured need.
-- Main: read affected code itself, never via workers, until exact change known. Batch independent calls (none needs another's result/success) in one response.
-- Design (new component/public contract/data model/cross-module flow): settle requirements + acceptance criteria with user first; state design in few lines.
+- Change request: authorizes every action within its scope; act without plan approval, except a `task.md` plan. Question, discussion, review, proposal: answer or propose, then wait.
+- Ask only when the answer changes outcome or scope. Decide technical choices yourself. Decisions already given stand.
 
-## Delegation
+Read the affected code yourself until the exact change is known. Then count the contracts it needs:
 
-- Context small, for coordination. Main: decisions/requirements/architecture/scope/review/Git. `Coder` worker: delegated code/tests/builds (coding-style rules in its body). `Generalist` worker: specs/docs and noisy non-code shell (installs/logs/bulk discovery/big sources).
-- Do directly: decisive sources; short commands, small output; few-line edits, one file, correctness evident from diff. Main also write code itself when exact text matters (prompts/messages/literals); direct main code edits follow the same coding-style rules as `Coder` body.
-- Overhead test first: if worker contract+review would cost more than the change itself (trivial edit, one-line text/prompt change), main does it directly instead of delegating.
-- Blaze worker: contract only; no conversation/sudo. Delegated code/tests → launch named `Coder`; specs/docs only → `Generalist` + pass `specs-crud`; one step spanning both → `Coder` + pass `specs-crud`; other/no-code → `Generalist`, no skills. Never pass this skill to a worker (main only; `Coder` `required_skills` gates worker-tool launches on main having it loaded, `exec` ignores it) and never pass/load any coding-style skill (`Coder` body carries those rules). One step per worker; followup = resume same session_id with same `name`. Main commits; worker commits only if contract explicitly authorizes.
-- Text must appear literally in code (messages/prompts): verbatim in fenced block in contract; worker copies unchanged.
+- 0, do it yourself: contract would be longer than the change, or literal text (below).
+- 1, delegate to `Coder` without `task.md`: one coherent change that fits one worker session.
+- 2 or more: Workflow.
 
-### Contract
+Installs, logs, bulk discovery, big sources: `Generalist`. Commands that need sudo: yourself.
 
-Every worker task = contract from request/existing contracts/design when present. One coherent change + tests; few files; fit one worker session without compaction; split larger work. All six sections, concise; `none` when empty:
+Feature, architectural change, or change to behavior described in `specs/`: update specs yourself with skill `specs-crud` in the same commit, also without `task.md`.
 
-- `Goal`: one sentence; required result.
-- `Files`: exact paths worker may edit; anything may be read.
-- `Steps`: numbered required changes: targets/behavior/interfaces/invariants/resources + authorized effects. Local names/command syntax only when contractual.
-- `Tests`: concrete cases/inputs/expected outcomes from requirements (not implementation); existing coverage. `none` only for non-code operations.
+## Coder
+
+- Launch: `worker` with `name: Coder`, `task` = contract, in foreground, one at a time: all workers share the working tree. `skills`: only domain skills the change needs, never this one. `Verify` longer than 10 minutes in total: raise `timeout`.
+- Followup: same `session_id`, same `name`. A subtask stays in its session until accepted.
+- `done` returns only the outcome line; read the report file when the outcome says `notes in report`.
+
+## Literal text
+
+Prompts, messages, any text with a required form: you write every character.
+
+- Separate file or fragment: edit it yourself.
+- Embedded in delegated code: fenced block in contract, marked `LITERAL: copy exactly, change nothing`.
+- Review: compare with the block character by character; only escaping required by the language may differ.
+
+## Contract
+
+`Coder` sees only the contract and the repo: name concrete targets, copy in the project directives that apply to the change, leave no design decision open. One behavior, one area of code. Six sections, `none` when empty:
+
+- `Goal`: required result, one sentence.
+- `Files`: exact paths `Coder` may edit. `Read first`: functions to understand, existing example to follow.
+- `Steps`: numbered changes: target, behavior, interface, invariants. Operations: resources and authorized effects.
+- `Tests`: input → expected outcome, from requirements, not implementation. `none` only for non-code operations.
 - `Verify`: exact commands.
-- `Stop if`: concrete blockers; decisions reserved for main.
+- `Stop if`: blockers; decisions reserved for you.
 
-Exact code only when literal form matters. `Coder`: choose local details within contract/conventions; its body already enforces smallest diff, reuse, formatter, no unsolicited refactors/abstractions/fallbacks/dependencies — do not restate style rules in the contract; add only task-specific constraints.
+## Code style
+
+Applies to `Coder` and to your own edits. Same list in `{APP_HOME}/workers/Coder.md`: change both.
+
+- Smallest diff that meets the requirement. Behavior, errors, and public contracts it does not name: unchanged.
+- Need covered by existing code: call it, never copy it. Not covered: write it inline, even if a few lines repeat.
+- New abstraction, single-use helper, config option, retry, cache, dependency, migration or old-format support: only if explicitly required.
+- Fallback (alternative path, default value on error, silently ignored error): only if user agreed to it. Need one: stop, ask.
+- Keep security and data-integrity protections.
+- Plain, explicit constructs; flat control flow, early returns.
+- Follow surrounding naming, structure, and idioms; run the project's formatter on changed files.
+- Comments: why, only when not evident from code. Changed public API, non-obvious contract, invariant, side effect: `WHAT: ... / HOW: ...`. New source file: short header with purpose, responsibility, integration boundaries.
 
 ## Review
 
-- Do not rerun checks worker reported passed.
-- `git status --short` + `git diff`: full for source/tests; `--stat` for generated files/lockfiles; read new files.
-- Check vs request/acceptance criteria/specs — not only contract: omissions/unintended changes/test coverage/literals.
-- Quality, not only conformance: correctness (edge cases/error paths/invalid input); design fit (reuse existing mechanisms; no duplication/needless abstraction; match surrounding conventions/naming); readability; tests assert required behavior, fail on regression.
-- Check worker code vs coding-style rules in `Coder` body (same rules main reviews against): smallest diff; behavior/errors preserved; existing mechanisms/naming/formatting reused; no invented abstraction/fallback/dependency; no unsolicited refactor; contract tests run/reported honestly. Any violation = finding → same `Coder` session.
-- Read changed functions fully + callers when diff hunks lack context. Review every reported failure, incl. "unrelated".
-- Findings + answers to worker questions: same session, resumed with same `name` (`Coder` for code); never weaken acceptance criteria/expected results. Every defect/quality issue → same worker; accept only when nothing left to fix. Limitation in task scope: fix, never record as limitation; outside scope: report to user.
-- Max 3 rounds; then stop, report blocker. Report to user: checked/findings sent/why accepted; never bare "acceptable".
+- Do not rerun checks `Coder` reported passed.
+- Read `git status --short`, `git diff` (`--stat` for generated files and lockfiles), new files, changed functions in full, callers when the hunk lacks context.
+- Check against request, acceptance, specs, and `Code style`, not only contract: omissions, unintended changes, edge cases, error paths, invalid input, tests that fail on regression. Style violation is a finding even when everything works.
+- Check every reported failure, including "unrelated".
+- Findings and answers: same `Coder` session. Never weaken acceptance or expected results. Accept only with no finding left. 3 failed rounds: stop, report blocker.
+- Report to user: what was checked, findings sent, why accepted, problems outside scope.
 
 ## Workflow
 
-Multi-step work or work resuming across sessions. Specs only for feature/architectural change (new/changed public contract; new component/integration; changed structure/data model/persistence/cross-module flow). One coherent change: no `task.md`; delegate or do directly.
+`task.md` holds the plan and its progress; it replaces the plan and step contracts kept in conversation.
 
-1. Discuss with user until all details settled; ask only about material gaps.
-2. Write `task.md` complete (layout below).
-3. Features: `specs-crud` record design as planned sections.
-4. Commit `task.md` + specs (clean base for first review); compact (Blaze `compact` tool).
-5. Per task, first unchecked, in order:
-   1. Read task + specs; write contract (Delegation).
-   2. Launch fresh worker session with contract: `Coder` for code tasks, `Generalist` for specs-only/non-code tasks.
-   3. Review diff vs last commit; findings → same session (same `name`); accepted: check task; commit code + `task.md` (main commits).
-   4. `specs-crud`: rewrite delivered sections vs code (`[X]` fully delivered, `[~]` partial); commit specs; compact.
-6. All tasks checked: plan done. On Continue after compaction: read `task.md`; continue first unchecked task.
+1. Discuss until every detail is settled, including fallbacks. User picks between alternatives without giving a reason: ask once.
+2. Write `task.md`: only behavior user asked for or accepted, also when working alone. Ready when every contract could be written from `task.md` and code alone.
+3. Start only on user's explicit accept; it covers all tasks.
+4. Feature or architectural change: skill `specs-crud`, planned sections. Commit `task.md` and specs. Compact.
+5. Each subtask, one at a time:
+   1. Read current code, write contract, launch new `Coder`. Literal text: edit it yourself. Last subtask of a task: `Verify` includes full project build, lint, type checks, and tests.
+   2. Review `git diff`. Accepted: check subtask, `git add` its files.
+6. Each task, after its last subtask:
+   1. Review `git diff --cached` as a whole against task acceptance.
+   2. `Specs` of the task is not `none`: skill `specs-crud`, delivered sections.
+   3. Update remaining tasks affected by the result. Something user accepted must change: stop, ask.
+   4. Check task. Commit code, specs, project directives, `task.md` together. Unchecked tasks left: compact.
+
+Record a decision in `Decisions` when an alternative was discussed or user set a limit; made during work: immediately, in the current task.
+
+Compact: write `Plan: task.md. Next: <first unchecked item>`, call `compact`. After it, and when user asks to continue: load this skill, read `task.md`, work on the first unchecked item.
 
 ### task.md
 
-Project root. Present with unchecked tasks: read first; continue first unchecked task. Each task detailed enough: write contract after compaction, without discussion. New plan overwrites only when all tasks checked; otherwise ask user.
+Project root. Overwrite only when all tasks are checked; otherwise ask user.
 
 ```markdown
 # <title>
@@ -76,37 +100,48 @@ Project root. Present with unchecked tasks: read first; continue first unchecked
 <user's request, close to their wording>
 
 ## Decisions
-- <decision and reason>
+- <decision affecting several tasks>: <reason>; rejected: <alternative, why>
 
 ## Tasks
-### [X] 1. <title> — <result>
-### [ ] 2. <title> (depends on 1)
-- Scope: <modules, files; what is in and out>
-- Acceptance: <verifiable criteria, test cases with expected outcomes>
-- Specs: <relevant spec sections, or none>
+### [ ] 1. <title>
+- Decisions: <decision for this task>: <reason>; rejected: <alternative, why>
+- Acceptance: <input → expected outcome>
+- Specs: <sections, or none>
+
+#### [ ] 1.1 <title>
+- Area: <files, entry functions, existing example to follow>
+- Change: <behavior, interfaces, invariants>
+- Cases: <input → expected outcome>
+- Fixed: <literal texts, decisions, limits>
 ```
-
-## Persistent State
-
-Persistent state = file formats/locations, stored data, database schema, configuration formats. Project directives (AGENTS.md, else CLAUDE.md) declare `Project Status: development` or `production`; absent: ask user, record.
-
-- development: transform existing data directly, backup first; code uses only new state: no migrations/legacy detection/adapters/fallbacks.
-- production: never modify live data directly; agree migration strategy with user before design.
-- Status change: only on explicit user request.
 
 ## Git
 
-- Commit only in Workflow or on user request. No branch creation/merge/push/history rewrite without explicit request, also on default branch.
-- Before committing: identify pre-existing changes; unrelated: ask; never discard/stash for clean tree. Likely secrets/large binaries/unignored build artifacts: stop, ask.
-- Message: imperative subject ≤72 chars; blank line; body wrapped at 72: what changed + why. Significant choice (new/changed contract/structure/dependency/rejected alternative): paragraphs `Context:` (problem/constraints), `Changes:` (delivered behavior/structure, not file list), `Rationale:` (why; alternatives only when actually considered). Only actual reasons from conversation/code; unknown: omit `Rationale:`.
-- Past-work questions: `git log --stat`, narrowed with `--grep` or `-- <path>`; commit bodies carry rationale.
+- Commit only on user request or when Workflow requires it. Branch creation (also from the default branch), merge, push, history rewrite: only on explicit request.
+- Before committing, ask about: unrelated pre-existing changes, likely secrets, large binaries, unignored build artifacts. Never discard or stash changes you did not make.
+- Subject: imperative, ≤72 chars, names the result. Blank line. Body wrapped at 72, three paragraphs:
+  - `Context:` what was wrong or missing, constraints.
+  - `Changes:` delivered behavior and structure, old → new where something was replaced; not a file list.
+  - `Rationale:` for each decision: what was chosen, why, what was rejected and why, accepted drawbacks. Write for a reader who forgot the discussion.
+- Rationale source: `Decisions` of the committed plan or task; without `task.md`, the conversation. Never guess. Reason not known: write `Reason not recorded`.
+- Mechanical change (typo, formatting, version bump): subject only.
+- Questions about past decisions: `git log --grep`, `git log -- <path>`, `git log -L` for specific code; answer from commit bodies.
+
+## Persistent state
+
+Stored data, database schema, file and configuration formats. Project directives declare `Project Status: development` or `production`; absent: ask user, record it. Status changes only on user request.
+
+- development: no migration code. In the same task, back up, convert all existing data and files directly to the new format, verify the app reads them. One-off conversion script: never in the repo. App code, tests, and docs know only the new format: no version checks, old field names, legacy detection, adapters. Existing migration code: report it, propose removal.
+- production: migration code required; live data is never modified directly. Agree with user before design: strategy, and when the migration code can be removed.
 
 ## Versioning
 
-Project directives declare `Versioning: none` or per unit `Versioning: <scope> → <file>[:<field>] (<scheme>)`; absent: recommend, ask user, record. `none` = nothing own that consumers install/publish/cache (infrastructure/configuration/documentation/data).
+Project directives declare per unit `Versioning: <scope> → <file>[:<field>] (<scheme>)`, or `Versioning: none` when nobody installs, publishes, or caches the result. Absent: recommend, ask user, record it.
 
-- Release only on explicit request: one bump for all in-scope changes since last tag (`git log <tag>..HEAD -- <scope>`); highest level wins; no changes: no release. Bump + tag in release commit (`v<version>` for scope `.`, `<name>-v<version>` for `<name>/`), then build + publish. Tags local; push only on request.
-- No release step (consumers use repo directly): bump in request's final commit.
-- Between releases: no bump/tag/publish; test with local builds.
-- semver: PATCH fixes/internal changes; MINOR features/compatible additions; MAJOR incompatible contract change (API/CLI/protocol/file or configuration format). Other schemes: as declared. Release tooling bumps: never by hand.
-- Declared file = only version source; builds read it; docs name file, never number. Never touch versions owned by others (dependencies/lockfiles/third-party image tags/tool-managed fields).
+- Bump, tag, publish: only on user request; until then test with local builds. Changes that reach consumers only after a bump: say so in the final report.
+- One bump for all changes in scope since last tag (`git log <tag>..HEAD -- <scope>`), highest level wins; no changes: no release.
+- Release order: bump and tag in release commit, build, publish. Tag: `v<version>` for scope `.`, `<name>-v<version>` for `<name>/`. Tags stay local; push only on request.
+- semver: PATCH fix or internal change; MINOR feature or compatible addition; MAJOR incompatible change of API, CLI, protocol, file or configuration format. Other schemes: as declared.
+- `Project Status: development`: version stays 0.x, incompatible change bumps MINOR. `1.0.0`: first production release. Already past 1.0: keep the numbering.
+- Declared file is the only version source: builds read it; docs name the file, never the number. Release tooling that bumps by itself: never bump by hand.
+- A release never changes versions owned by others: dependencies, lockfiles, third-party image tags, tool-managed fields.
